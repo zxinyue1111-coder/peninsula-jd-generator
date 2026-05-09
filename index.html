@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>半岛医疗 · 招聘JD智能生成器</title>
+<style>
+  :root {
+    --primary: #1A5276;
+    --primary-light: #2874A6;
+    --accent: #3498DB;
+    --bg: #F4F7FA;
+    --card: #FFFFFF;
+    --text: #2C3E50;
+    --text-light: #7F8C8D;
+    --border: #E0E6ED;
+    --success: #27AE60;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(26,82,118,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    padding: 32px 0 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 60%);
+    animation: pulse 8s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  .header h1 { font-size: 28px; font-weight: 700; position: relative; letter-spacing: 1px; }
+  .header p { font-size: 14px; opacity: 0.85; margin-top: 8px; position: relative; }
+  .header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 12px;
+    margin-top: 12px;
+    position: relative;
+  }
+
+  /* Layout */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+  .main-grid { display: grid; grid-template-columns: 420px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--primary);
+  }
+  .card-header .icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 16px;
+  }
+  .card-body { padding: 24px; }
+
+  /* Form */
+  .form-group { margin-bottom: 18px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .form-group label .required { color: #E74C3C; margin-left: 2px; }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text);
+    background: #FAFBFC;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+  }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* Quick Tags */
+  .quick-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .quick-tag {
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    background: #EBF5FB;
+    color: var(--primary-light);
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .quick-tag:hover { background: #D6EAF8; border-color: var(--accent); }
+  .quick-tag.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Buttons */
+  .btn-generate {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 1px;
+    margin-top: 8px;
+    font-family: inherit;
+  }
+  .btn-generate:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(26,82,118,0.3); }
+  .btn-generate:active { transform: translateY(0); }
+
+  .btn-secondary {
+    padding: 8px 20px;
+    background: #fff;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-secondary:hover { background: var(--primary); color: #fff; }
+
+  /* Output */
+  .output-toolbar {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .output-area {
+    padding: 28px;
+    min-height: 500px;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .output-area .jd-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--primary);
+  }
+  .output-area .jd-meta {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .output-area .jd-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary-light);
+    margin: 20px 0 10px;
+    padding-left: 10px;
+    border-left: 3px solid var(--accent);
+  }
+  .output-area .jd-section-title:first-of-type { margin-top: 0; }
+  .output-area .jd-list { padding-left: 20px; margin: 4px 0; }
+  .output-area .jd-list li { margin-bottom: 4px; }
+  .output-area .jd-company {
+    margin-top: 24px;
+    padding: 16px;
+    background: #F8FAFB;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .output-area .jd-company-title {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+
+  /* Empty State */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    color: var(--text-light);
+  }
+  .empty-state .empty-icon {
+    width: 80px; height: 80px;
+    background: #EBF5FB;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin-bottom: 16px;
+  }
+  .empty-state p { font-size: 14px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 12px 24px;
+    background: var(--success);
+    color: #fff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    transform: translateX(120%);
+    transition: transform 0.3s ease;
+    z-index: 1000;
+  }
+  .toast.show { transform: translateX(0); }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: var(--text-light);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏥 半岛医疗 · 招聘JD智能生成器</h1>
+  <p>专为人力资源部门打造的一键招聘文案生成工具</p>
+  <span class="badge">✨ 辅助HR高效撰写专业招聘JD</span>
+</div>
+
+<div class="container">
+  <div class="main-grid">
+    <!-- Left: Input Panel -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="icon">📝</div>
+          <span>岗位信息填写</span>
+        </div>
+        <div class="card-body">
+          <!-- 岗位类型快捷选择 -->
+          <div class="form-group">
+            <label>岗位类型 <span class="required">*</span></label>
+            <div class="quick-tags" id="typeTags">
+              <span class="quick-tag" data-type="销售代表" onclick="selectType(this)">销售代表</span>
+              <span class="quick-tag" data-type="区域销售经理" onclick="selectType(this)">区域销售经理</span>
+              <span class="quick-tag" data-type="大客户经理" onclick="selectType(this)">大客户经理</span>
+              <span class="quick-tag" data-type="研发工程师" onclick="selectType(this)">研发工程师</span>
+              <span class="quick-tag" data-type="临床应用专家" onclick="selectType(this)">临床应用专家</span>
+              <span class="quick-tag" data-type="注册法规专员" onclick="selectType(this)">注册法规专员</span>
+              <span class="quick-tag" data-type="市场经理" onclick="selectType(this)">市场经理</span>
+              <span class="quick-tag" data-type="产品经理" onclick="selectType(this)">产品经理</span>
+              <span class="quick-tag" data-type="培训讲师" onclick="selectType(this)">培训讲师</span>
+              <span class="quick-tag" data-type="自定义" onclick="selectType(this)">自定义</span>
+            </div>
+          </div>
+
+          <div class="form-group" id="customNameGroup" style="display:none;">
+            <label>自定义岗位名称 <span class="required">*</span></label>
+            <input type="text" id="customName" placeholder="请输入岗位名称">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>所属部门 <span class="required">*</span></label>
+              <select id="department">
+                <option value="">请选择</option>
+                <option value="销售部">销售部</option>
+                <option value="市场部">市场部</option>
+                <option value="研发中心">研发中心</option>
+                <option value="注册法规部">注册法规部</option>
+                <option value="人力资源部">人力资源部</option>
+                <option value="财务部">财务部</option>
+                <option value="客服部">客服部</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>工作地点 <span class="required">*</span></label>
+              <select id="location">
+                <option value="">请选择</option>
+                <option value="深圳">深圳（总部）</option>
+                <option value="北京">北京</option>
+                <option value="上海">上海</option>
+                <option value="广州">广州</option>
+                <option value="成都">成都</option>
+                <option value="杭州">杭州</option>
+                <option value="武汉">武汉</option>
+                <option value="南京">南京</option>
+                <option value="西安">西安</option>
+                <option value="全国">全国（可出差）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>薪资范围</label>
+              <input type="text" id="salary" placeholder="如：10-15K">
+            </div>
+            <div class="form-group">
+              <label>经验要求</label>
+              <select id="experience">
+                <option value="不限">不限</option>
+                <option value="应届生">应届生</option>
+                <option value="1年以上">1年以上</option>
+                <option value="1-3年">1-3年</option>
+                <option value="3-5年">3-5年</option>
+                <option value="5-10年">5-10年</option>
+                <option value="10年以上">10年以上</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>学历要求</label>
+              <select id="education">
+                <option value="不限">不限</option>
+                <option value="大专及以上">大专及以上</option>
+                <option value="本科及以上">本科及以上</option>
+                <option value="硕士及以上">硕士及以上</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>招聘人数</label>
+              <input type="text" id="headcount" placeholder="如：3人" value="若干">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>特殊要求 / 补充说明</label>
+            <textarea id="extraReq" rows="3" placeholder="如有其他特殊要求可在此补充，如：需持证上岗、有特定客户资源等"></textarea>
+          </div>
+
+          <button class="btn-generate" onclick="generateJD()">🚀 一键生成招聘JD</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Output Panel -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="icon">📄</div>
+          <span>JD预览</span>
+        </div>
+        <div class="output-toolbar" id="toolbar" style="display:none;">
+          <button class="btn-secondary" onclick="copyJD()">📋 复制文本</button>
+          <button class="btn-secondary" onclick="resetAll()">🔄 重新填写</button>
+        </div>
+        <div class="output-area" id="outputArea">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>请在左侧填写岗位信息</p>
+            <p style="margin-top:4px;">点击「一键生成招聘JD」即可预览</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">半岛医疗集团 · 人力资源部专用工具 · V1.0</div>
+
+<div class="toast" id="toast">✅ 已复制到剪贴板</div>
+
+<script>
+let selectedType = '';
+
+// ===== 知识库 =====
+const knowledgeBase = {
+  company: {
+    name: '深圳半岛医疗集团股份有限公司',
+    shortName: '半岛医疗',
+    founded: '2008年',
+    scale: '1300人+，其中科研人员近400人',
+    type: '国家级专精特新重点"小巨人"企业',
+    business: '声光电类医疗器械的研发、生产和销售',
+    coverage: '国内85%权威医院',
+    culture: '创新驱动 | 临床导向 | 技术领先 | 国产标杆',
+    products: ['半岛大超炮（全球首款获NMPAⅢ类认证的聚焦超声皮肤治疗仪）', '多款获NMPA、FDA认证的医美器械产品']
+  },
+  benefits: [
+    '具有竞争力的薪资体系：底薪+提成/绩效+年终奖金',
+    '完善的福利保障：五险一金、带薪年假、节日福利、年度体检',
+    '广阔的发展空间：清晰的晋升通道，完善的培训体系',
+    '行业领先平台：国家级专精特新企业，国产医美器械标杆品牌',
+    '团队氛围好：扁平化管理，开放包容的企业文化'
+  ],
+  positions: {
+    '销售代表': {
+      title: '医疗器械销售代表（医美器械方向）',
+      duties: [
+        '负责公司医美器械产品在指定区域的销售推广工作，完成销售目标',
+        '开拓医美机构、美容医院等目标客户，建立并维护良好的客户关系',
+        '深入了解客户需求，提供专业的产品解决方案和技术支持',
+        '收集市场信息和竞品动态，为公司产品优化和市场策略提供反馈',
+        '配合公司参加行业展会、学术会议等市场推广活动',
+        '按时提交销售报表和工作计划，定期汇报工作进展'
+      ],
+      requirements: [
+        '大专及以上学历，医学、市场营销、生物工程等相关专业优先',
+        '1年以上医美行业或医疗器械销售经验',
+        '具备良好的沟通协调能力和市场分析能力，目标感强',
+        '能接受区域内出差，具备较强的抗压能力和自我驱动力',
+        '热爱销售工作，有强烈的成就动机和团队合作精神'
+      ],
+      extras: [
+        '有知名医美器械品牌销售经验者优先',
+        '持有医疗器械相关资质证书者优先',
+        '有医美机构客户资源者优先',
+        '有医疗美容、生活美容专业知识储备者优先'
+      ]
+    },
+    '区域销售经理': {
+      title: '区域销售经理（医美器械方向）',
+      duties: [
+        '根据公司总体发展战略，制定负责区域的营销规划和销售目标',
+        '负责区域销售团队的日常管理和业绩考核，带领团队完成销售目标',
+        '开拓和维护区域内核心客户资源，建立长期战略合作关系',
+        '分析区域市场动态和竞品情况，制定针对性的市场策略',
+        '协调公司内部资源，为区域销售提供全方位支持',
+        '定期进行市场拜访和客户回访，确保客户满意度'
+      ],
+      requirements: [
+        '本科及以上学历，市场营销、工商管理、医学等相关专业',
+        '3-5年以上医疗器械或医美行业销售管理经验',
+        '具备优秀的团队管理能力和领导力，有带领团队的成功经验',
+        '丰富的医美行业客户资源和渠道资源',
+        '出色的商务谈判能力和战略思维能力',
+        '能适应区域内高频出差'
+      ],
+      extras: [
+        '有知名医美器械企业区域管理经验者优先',
+        '有经销商管理经验者优先',
+        '有从0到1开拓区域市场的成功案例者优先'
+      ]
+    },
+    '大客户经理': {
+      title: '大客户经理（医美器械方向）',
+      duties: [
+        '负责公司重点医院、大型连锁医美机构等大客户的开发与维护',
+        '深入了解大客户需求，制定个性化的产品解决方案和服务方案',
+        '建立并维护与大客户的长期战略合作关系，提升客户忠诚度',
+        '协调公司研发、产品、售后等部门资源，为大客户提供全方位服务',
+        '跟踪大客户项目进展，确保项目顺利落地和回款',
+        '定期进行客户满意度调查，持续优化服务质量'
+      ],
+      requirements: [
+        '本科及以上学历，医学、市场营销等相关专业优先',
+        '3年以上医疗器械或医美行业大客户销售/管理经验',
+        '丰富的医疗行业人脉资源，有大型医院或连锁机构合作经验',
+        '出色的商务谈判能力和关系维护能力',
+        '具备较强的项目管理和跨部门协调能力',
+        '形象气质佳，具备良好的职业素养'
+      ],
+      extras: [
+        '有大型公立医院合作经验者优先',
+        '有全国性连锁医美机构资源者优先',
+        '有千万级项目操盘经验者优先'
+      ]
+    },
+    '研发工程师': {
+      title: '医疗器械研发工程师（声光电方向）',
+      duties: [
+        '负责声光电类医美器械产品的研发设计和技术攻关',
+        '参与产品需求分析和技术方案制定，撰写相关技术文档',
+        '负责产品样机的制作、调试和性能验证',
+        '配合注册法规部门完成产品注册检验和临床评价',
+        '跟踪行业前沿技术动态，为产品创新提供技术支持',
+        '解决产品在生产和使用过程中的技术问题'
+      ],
+      requirements: [
+        '本科及以上学历，电子工程、光学工程、声学、生物医学工程等相关专业',
+        '2年以上医疗器械研发经验，有医美器械研发经验者优先',
+        '扎实的专业理论基础，熟悉声/光/电相关技术',
+        '熟练使用CAD、SolidWorks等设计软件',
+        '良好的逻辑思维能力和问题解决能力',
+        '有团队合作精神，沟通表达能力强'
+      ],
+      extras: [
+        '有Ⅲ类医疗器械研发经验者优先',
+        '有NMPA注册经验者优先',
+        '有激光/射频/超声设备研发经验者优先',
+        '硕士/博士学历优先'
+      ]
+    },
+    '临床应用专家': {
+      title: '临床应用专家（医美器械方向）',
+      duties: [
+        '负责公司医美器械产品的临床应用培训和学术推广',
+        '为销售团队和客户提供专业的产品技术支持和临床指导',
+        '收集临床使用反馈，为产品研发和优化提供建议',
+        '参与产品临床试验方案的制定和执行',
+        '撰写临床应用文献和培训资料',
+        '代表公司参加学术会议和行业展会，进行产品演示'
+      ],
+      requirements: [
+        '本科及以上学历，临床医学、皮肤科学、护理学等相关专业',
+        '2年以上医美行业临床工作经验',
+        '熟悉医美器械的临床应用场景和操作规范',
+        '优秀的表达能力和培训能力，能独立开展产品培训',
+        '良好的沟通协调能力和服务意识',
+        '能适应出差安排'
+      ],
+      extras: [
+        '有皮肤科或整形外科临床经验者优先',
+        '有医疗器械公司临床应用经验者优先',
+        '有学术演讲或培训授课经验者优先'
+      ]
+    },
+    '注册法规专员': {
+      title: '医疗器械注册法规专员',
+      duties: [
+        '负责公司医疗器械产品的国内注册申报（NMPA）及海外注册（FDA/CE等）',
+        '跟踪国内外医疗器械法规动态，确保公司产品合规',
+        '编制和审核产品技术文档、注册资料和临床评价报告',
+        '与药监部门、检测机构保持良好沟通，推进注册进度',
+        '为研发和销售团队提供法规咨询和合规指导',
+        '维护和管理公司产品注册证书和法规档案'
+      ],
+      requirements: [
+        '本科及以上学历，生物医学工程、法学、医学等相关专业',
+        '2年以上医疗器械注册工作经验',
+        '熟悉NMPA医疗器械注册流程和相关法规要求',
+        '了解FDA、CE等海外注册流程者优先',
+        '良好的文字表达能力和沟通协调能力',
+        '工作细致严谨，有较强的责任心'
+      ],
+      extras: [
+        '有Ⅲ类医疗器械注册成功案例者优先',
+        '有海外注册（FDA/CE）经验者优先',
+        '有法规事务管理经验者优先'
+      ]
+    },
+    '市场经理': {
+      title: '市场经理（医美器械方向）',
+      duties: [
+        '制定公司医美器械产品的市场推广策略和品牌传播计划',
+        '策划和执行各类市场活动，包括展会、学术会议、产品发布会等',
+        '管理市场预算，确保市场投入的ROI最大化',
+        '进行市场调研和竞品分析，为产品策略提供数据支持',
+        '建设和维护行业媒体关系，提升公司品牌影响力',
+        '管理市场团队，协调内外部资源推进市场项目'
+      ],
+      requirements: [
+        '本科及以上学历，市场营销、传播学、医学等相关专业',
+        '3年以上医疗器械或医美行业市场推广经验',
+        '具备优秀的策划能力和项目管理能力',
+        '丰富的行业媒体资源和KOL资源',
+        '出色的沟通协调能力和团队管理能力',
+        '有创意、有激情，对医美行业有深入理解'
+      ],
+      extras: [
+        '有知名医美企业市场管理经验者优先',
+        '有成功品牌推广案例者优先',
+        '有数字营销和新媒体运营经验者优先'
+      ]
+    },
+    '产品经理': {
+      title: '产品经理（医美器械方向）',
+      duties: [
+        '负责公司医美器械产品的全生命周期管理',
+        '进行市场调研和用户需求分析，制定产品规划和路线图',
+        '协调研发、设计、生产等部门推进产品开发',
+        '制定产品定价策略和上市推广方案',
+        '跟踪产品上市后的市场表现，持续优化产品',
+        '分析竞品动态，为产品迭代提供决策支持'
+      ],
+      requirements: [
+        '本科及以上学历，医学、工程、市场营销等相关专业',
+        '2年以上医疗器械产品管理经验',
+        '具备较强的市场洞察力和数据分析能力',
+        '优秀的跨部门协调能力和项目管理能力',
+        '良好的商业思维和产品思维',
+        '对医美行业有深入理解和热情'
+      ],
+      extras: [
+        '有医美器械产品从0到1的完整产品管理经验者优先',
+        '有Ⅲ类医疗器械产品管理经验者优先',
+        '有临床医学背景者优先'
+      ]
+    },
+    '培训讲师': {
+      title: '培训讲师（医美器械方向）',
+      duties: [
+        '负责公司医美器械产品的内部培训和外部客户培训',
+        '开发和优化产品培训课程和培训资料',
+        '为销售团队提供产品知识培训和销售技能培训',
+        '为客户提供产品操作培训和技术指导',
+        '收集培训反馈，持续改进培训效果',
+        '参与产品演示和展会讲解工作'
+      ],
+      requirements: [
+        '大专及以上学历，医学、市场营销、教育学等相关专业',
+        '1年以上培训或教学经验，有医美行业经验者优先',
+        '优秀的表达能力和演讲能力，台风好',
+        '扎实的医美专业知识储备',
+        '具备课程开发和教学设计能力',
+        '形象气质佳，有亲和力'
+      ],
+      extras: [
+        '有医疗器械企业内训师经验者优先',
+        '有医美行业培训讲师经验者优先',
+        '持有培训师相关资格证书者优先'
+      ]
+    }
+  }
+};
+
+// ===== 交互逻辑 =====
+function selectType(el) {
+  document.querySelectorAll('.quick-tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  selectedType = el.dataset.type;
+  const customGroup = document.getElementById('customNameGroup');
+  if (selectedType === '自定义') {
+    customGroup.style.display = 'block';
+  } else {
+    customGroup.style.display = 'none';
+  }
+  // 自动匹配部门
+  const deptMap = {
+    '销售代表': '销售部', '区域销售经理': '销售部', '大客户经理': '销售部',
+    '研发工程师': '研发中心', '临床应用专家': '研发中心',
+    '注册法规专员': '注册法规部', '市场经理': '市场部',
+    '产品经理': '市场部', '培训讲师': '市场部'
+  };
+  if (deptMap[selectedType]) {
+    document.getElementById('department').value = deptMap[selectedType];
+  }
+}
+
+function generateJD() {
+  const type = selectedType;
+  if (!type) { alert('请选择岗位类型'); return; }
+  const dept = document.getElementById('department').value;
+  const location = document.getElementById('location').value;
+  if (!dept || !location) { alert('请填写所属部门和工作地点'); return; }
+
+  const salary = document.getElementById('salary').value;
+  const experience = document.getElementById('experience').value;
+  const education = document.getElementById('education').value;
+  const headcount = document.getElementById('headcount').value;
+  const extraReq = document.getElementById('extraReq').value;
+
+  const posKey = type === '自定义' ? null : type;
+  const pos = posKey ? knowledgeBase.positions[posKey] : null;
+  const jobTitle = pos ? pos.title : document.getElementById('customName').value || '自定义岗位';
+
+  let duties = pos ? [...pos.duties] : [
+    '负责相关岗位的日常工作，完成公司下达的绩效目标',
+    '与团队成员紧密协作，推动项目顺利执行',
+    '定期汇报工作进展，积极提出改进建议'
+  ];
+  let requirements = pos ? [...pos.requirements] : [
+    '大专及以上学历，相关专业优先',
+    '具备良好的沟通协调能力和团队合作精神',
+    '工作认真负责，有较强的学习能力和抗压能力'
+  ];
+  let extras = pos ? [...pos.extras] : [];
+
+  // 根据用户选择调整经验/学历
+  if (experience !== '不限') {
+    const expMatch = requirements.findIndex(r => r.includes('年') && (r.includes('经验') || r.includes('工作')));
+    if (expMatch >= 0) {
+      requirements[expMatch] = requirements[expMatch].replace(/\d+.*年.*(?:以上)?(?:医美|医疗器械|相关)?(?:行业)?(?:或)?(?:销售|研发|市场|管理|注册|培训)?(?:工作)?(?:经验)?/,
+        experience + '相关工作经验');
+    }
+  }
+  if (education !== '不限') {
+    const eduMatch = requirements.findIndex(r => r.includes('学历'));
+    if (eduMatch >= 0) {
+      requirements[eduMatch] = requirements[eduMatch].replace(/(?:大专|本科|硕士|博士)(?:及以上)?(?:学历)?/, education + '学历');
+    }
+  }
+
+  // 补充特殊要求
+  if (extraReq.trim()) {
+    extras.push(extraReq.trim());
+  }
+
+  const co = knowledgeBase.company;
+
+  // 构建HTML
+  let html = '';
+  html += `<div class="jd-title">${jobTitle}</div>`;
+  html += `<div class="jd-meta">`;
+  html += `所属部门：${dept} &nbsp;|&nbsp; 工作地点：${location} &nbsp;|&nbsp; 招聘人数：${headcount || '若干'}`;
+  if (salary) html += ` &nbsp;|&nbsp; 薪资范围：${salary}`;
+  html += `</div>`;
+
+  html += `<div class="jd-section-title">岗位职责</div>`;
+  html += `<ol class="jd-list">`;
+  duties.forEach(d => { html += `<li>${d}</li>`; });
+  html += `</ol>`;
+
+  html += `<div class="jd-section-title">任职要求</div>`;
+  html += `<ol class="jd-list">`;
+  requirements.forEach(r => { html += `<li>${r}</li>`; });
+  html += `</ol>`;
+
+  if (extras.length > 0) {
+    html += `<div class="jd-section-title">加分项</div>`;
+    html += `<ol class="jd-list">`;
+    extras.forEach(e => { html += `<li>${e}</li>`; });
+    html += `</ol>`;
+  }
+
+  html += `<div class="jd-section-title">福利待遇</div>`;
+  html += `<ol class="jd-list">`;
+  knowledgeBase.benefits.forEach(b => { html += `<li>${b}</li>`; });
+  html += `</ol>`;
+
+  html += `<div class="jd-company">`;
+  html += `<div class="jd-company-title">关于${co.shortName}</div>`;
+  html += `<p>${co.shortName}创立于${co.founded}，总部位于深圳，是集研产销为一体的国家级专精特新重点"小巨人"企业。主营业务为声光电类医疗器械的研发、生产和销售，产品覆盖国内${co.coverage}，以核心科技打破外资产品对中国医美市场的垄断。现有员工${co.scale}。</p>`;
+  html += `</div>`;
+
+  document.getElementById('outputArea').innerHTML = html;
+  document.getElementById('toolbar').style.display = 'flex';
+}
+
+function copyJD() {
+  const area = document.getElementById('outputArea');
+  const text = area.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast();
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast();
+  });
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function resetAll() {
+  document.querySelectorAll('.quick-tag').forEach(t => t.classList.remove('active'));
+  selectedType = '';
+  document.getElementById('department').value = '';
+  document.getElementById('location').value = '';
+  document.getElementById('salary').value = '';
+  document.getElementById('experience').value = '不限';
+  document.getElementById('education').value = '不限';
+  document.getElementById('headcount').value = '若干';
+  document.getElementById('extraReq').value = '';
+  document.getElementById('customName').value = '';
+  document.getElementById('customNameGroup').style.display = 'none';
+  document.getElementById('outputArea').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <p>请在左侧填写岗位信息</p>
+      <p style="margin-top:4px;">点击「一键生成招聘JD」即可预览</p>
+    </div>`;
+  document.getElementById('toolbar').style.display = 'none';
+}
+</script>
+</body>
+</html>
